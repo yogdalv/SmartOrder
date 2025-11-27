@@ -20,7 +20,7 @@ This is a production-like microservices architecture built with:
                              |
         ------------------------------------------------
         |                     |                        |
-   [Order Service]     [Inventory Service]     [Notification Service]
+    [Order Service]     [Inventory Service]     [Notification Service]
         |                     |                        |
     SQL Server             SQL Server                RabbitMQ
         |                     |                        |
