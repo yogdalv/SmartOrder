@@ -1,0 +1,6 @@
+@SmartOrderGateway_HostAddress = http://localhost:5250
+
+GET {{SmartOrderGateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
