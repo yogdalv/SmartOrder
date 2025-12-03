@@ -1,17 +1,19 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
-using MassTransit;
+using Inventory.Application.Consumers;
+using Inventory.Domain.Entities;
+
 //using Serilog;
 using Inventory.Infrastructure;
-using Inventory.Application.Consumers;
-using Shared.Messaging;
+using Inventory.Infrastructure.Persistence;
+using Inventory.Infrastructure.Repositories;
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 
 namespace Inventory.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,16 @@ namespace Inventory.Api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            // need to change this to in memory db
+builder.Services.AddDbContext<ProductDbContext>(o =>
+            o.UseInMemoryDatabase("InventoryDb"));
+            
+            // sql server version
+            //builder.Services.AddDbContext<ProductDbContext>(o =>
+            //o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
             var rabbit = builder.Configuration.GetSection("RabbitMQ");
 
             var host = rabbit["Host"] ?? "localhost";
@@ -31,8 +43,8 @@ namespace Inventory.Api
             var pass = rabbit["Password"] ?? "guest";
             var vhost = rabbit["VirtualHost"] ?? "/";
 
-            builder.Services.AddDbContext<InventoryDbContext>(opt =>
-                opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            //builder.Services.AddDbContext<InventoryDbContext>(opt =>
+            //    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddMassTransit(x =>
             {
@@ -68,6 +80,15 @@ namespace Inventory.Api
 
 
             app.MapControllers();
+
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+                await ProductDbSeed.SeedAsync(db);
+            }
+
+            app.MapGet("/products", async (IProductRepository repo) => await repo.GetAllAsync());
 
             app.Run();
         }

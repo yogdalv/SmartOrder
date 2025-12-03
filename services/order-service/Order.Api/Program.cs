@@ -1,7 +1,8 @@
+﻿using MassTransit;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.Extensions.DependencyInjection;
 //using Serilog;
 using Order.Infrastructure;
 using Shared.Messaging;
@@ -24,8 +25,33 @@ namespace Order.Api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            builder.Services.AddDbContext<OrderDbContext>(opt =>
-                opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            // need to change this to in memory db
+            builder.Services.AddDbContext<OrderDbContext>(o =>
+                        o.UseInMemoryDatabase("OrderDb"));
+
+            //builder.Services.AddDbContext<OrderDbContext>(opt =>
+            //    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // -------------------------------
+            // 1️ Shared Messaging (Publisher + Base Config)
+            // -------------------------------
+            builder.Services.AddMessaging(builder.Configuration);
+
+            // -------------------------------
+            // 2️ Order Service specific Consumer
+            // -------------------------------
+            //builder.Services.AddMassTransit(x =>
+            //{
+            //    x.AddConsumer<OrderCreatedConsumer>();
+
+            //    x.UsingRabbitMq((context, cfg) =>
+            //    {
+            //        cfg.ReceiveEndpoint("order-created-queue", e =>
+            //        {
+            //            e.ConfigureConsumer<OrderCreatedConsumer>(context);
+            //        });
+            //    });
+            //});
 
             var app = builder.Build();
 

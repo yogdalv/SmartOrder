@@ -16,4 +16,16 @@ namespace Shared.Events
         public decimal TotalAmount { get; init; }
         public DateTime CreatedAt { get; init; }
     }
+
+    public class OrderCreatedMessage
+    {
+        public Guid OrderId { get; set; }
+        public List<OrderItemDto> Items { get; set; } = new();
+    }
+
+    //public class OrderItemDto
+    //{
+    //    public Guid ProductId { get; set; }
+    //    public int Quantity { get; set; }
+    //}
 }
